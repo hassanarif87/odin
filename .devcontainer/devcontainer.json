@@ -1,0 +1,9 @@
+{
+  "name": "odin-dev",
+  "image": "odin:latest",
+  "workspaceFolder": "/workspace",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind"
+  ]
+
+}
