@@ -1,9 +1,27 @@
 {
   "name": "odin-dev",
   "image": "odin:latest",
-  "workspaceFolder": "/workspace",
+  "workspaceFolder": "/odin",
   "mounts": [
-    "source=${localWorkspaceFolder},target=/workspace,type=bind"
-  ]
+    "source=${localWorkspaceFolder},target=/odin,type=bind"
+  ],
 
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-python.python",
+        "mhutchie.git-graph",
+        "ms-azuretools.vscode-docker",
+        "bazelbuild.vscode-bazel"
+      ],
+    }
+  },
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": "/ssh-agent"
+  },
+
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {}
+  }
 }
