@@ -21,6 +21,6 @@ cc_library(
 )
 new_local_repository(
     name = "ipopt",
-    path = "/opt/ipopt",
+    path = "/usr/local",
     build_file = "third_party/ipopt/BUILD",  # points to workspace BUILD
 )

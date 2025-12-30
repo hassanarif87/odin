@@ -5,9 +5,9 @@ FROM ubuntu:22.04 AS builder
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-ARG MUMPS_PREFIX=/opt/mumps
-ARG IPOPT_PREFIX=/opt/ipopt
-ARG IPOPT_VERSION=3.14.14
+ARG MUMPS_PREFIX=/usr/local/mumps
+ARG IPOPT_PREFIX=/usr/local/ipopt
+ARG IPOPT_VERSION=3.14.19
 
 # ------------------------------------------------------------
 # Build dependencies
@@ -35,13 +35,7 @@ WORKDIR /tmp
 RUN git clone https://github.com/coin-or-tools/ThirdParty-Mumps.git && \
     cd ThirdParty-Mumps && \
     ./get.Mumps && \
-    ./configure \
-        --prefix=${MUMPS_PREFIX} \
-        --enable-shared \
-        --disable-static \
-        --with-metis \
-        --with-blas="-lblas" \
-        --with-lapack="-llapack" && \
+    ./configure &&\
     make -j$(nproc) && \
     make install && \
     ldconfig && \
@@ -55,50 +49,44 @@ WORKDIR /tmp
 RUN git clone https://github.com/coin-or/Ipopt.git && \
     cd Ipopt && \
     git checkout releases/${IPOPT_VERSION} && \
-    ./configure \
-        --prefix=${IPOPT_PREFIX} \
-        --enable-shared \
-        --disable-static \
-        --with-pic \
-        --with-mumps \
-        --with-mumps-incdir=${MUMPS_PREFIX}/include \
-        --with-mumps-libdir=${MUMPS_PREFIX}/lib && \
+    ./configure &&\
     make -j$(nproc) && \
     make install && \
+    make test && \
     ldconfig && \
     cd / && rm -rf /tmp/Ipopt
 
 # ============================================================
 # Stage 2: Runtime + Bazel (no rebuilds)
 # ============================================================
-FROM ubuntu:22.04
+# FROM ubuntu:22.04
 
-ENV DEBIAN_FRONTEND=noninteractive
+# ENV DEBIAN_FRONTEND=noninteractive
 
-ARG MUMPS_PREFIX=/opt/mumps
-ARG IPOPT_PREFIX=/opt/ipopt
-ARG IPOPT_VERSION=3.14.14
+# ARG MUMPS_PREFIX=/opt/mumps
+# ARG IPOPT_PREFIX=/opt/ipopt
+# ARG IPOPT_VERSION=3.14.14
 
 # ------------------------------------------------------------
 # Runtime dependencies only
 # ------------------------------------------------------------
-RUN apt-get update && apt-get install -y \
-    libblas-dev \
-    liblapack-dev \
-    libmetis5 \
-    libgfortran5 \
-    libopenmpi3 \
-    curl \
-    ca-certificates \
-    python3 \
-    python3-pip \
-    && rm -rf /var/lib/apt/lists/*
+# RUN apt-get update && apt-get install -y \
+#     libblas-dev \
+#     liblapack-dev \
+#     libmetis5 \
+#     libgfortran5 \
+#     libopenmpi3 \
+#     curl \
+#     ca-certificates \
+#     python3 \
+#     python3-pip \
+#     && rm -rf /var/lib/apt/lists/*
 
 # ------------------------------------------------------------
 # Copy prebuilt libraries
 # ------------------------------------------------------------
-COPY --from=builder ${MUMPS_PREFIX} ${MUMPS_PREFIX}
-COPY --from=builder ${IPOPT_PREFIX} ${IPOPT_PREFIX}
+# COPY --from=builder ${MUMPS_PREFIX} ${MUMPS_PREFIX}
+# COPY --from=builder ${IPOPT_PREFIX} ${IPOPT_PREFIX}
 
 # ------------------------------------------------------------
 # Install Bazel (via Bazelisk)
@@ -108,9 +96,10 @@ RUN curl -L https://github.com/bazelbuild/bazelisk/releases/latest/download/baze
     chmod +x /usr/local/bin/bazel
 
     
-ENV IPOPT_PREFIX=${IPOPT_PREFIX}
-ENV IPOPT_VERSION=${IPOPT_VERSION}
-ENV LD_LIBRARY_PATH=${IPOPT_PREFIX}/lib:${MUMPS_PREFIX}/lib:${LD_LIBRARY_PATH}
+# ENV IPOPT_PREFIX=${IPOPT_PREFIX}
+# ENV IPOPT_VERSION=${IPOPT_VERSION}
+# ENV LD_LIBRARY_PATH=${IPOPT_PREFIX}/lib:${MUMPS_PREFIX}/lib:${LD_LIBRARY_PATH}
+# ENV PKG_CONFIG_PATH=/opt/ipopt/lib/pkgconfig
 
 # ------------------------------------------------------------
 # Workspace
